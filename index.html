@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tasks</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Tasks">
+<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{--bg:#f2f2f7;--cd:#fff;--tx:#000;--sb:#6e6e73;--ln:rgba(60,60,67,.16);--bl:#007aff;--hi:#ff3b30;--md:#ffb000;--lo:#34c759;--fl:rgba(118,118,128,.12)}
+@media(prefers-color-scheme:dark){:root{--bg:#000;--cd:#1c1c1e;--tx:#fff;--sb:#98989f;--ln:rgba(84,84,88,.6);--bl:#0a84ff;--hi:#ff453a;--md:#ffd60a;--lo:#30d158;--fl:rgba(118,118,128,.24)}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:17px/1.35 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
+button,input,textarea{font:inherit;color:inherit}
+button{border:0;background:none;padding:0;cursor:pointer}
+main{max-width:640px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 100px)}
+h1{font-size:34px;line-height:1.1;margin:10px 4px 2px;letter-spacing:-.4px}
+.sub{margin:0 4px 16px;color:var(--sb);font-size:15px}
+.p0{--c:var(--hi)}.p1{--c:var(--md)}.p2{--c:var(--lo)}
+.card{display:flex;gap:12px;background:var(--cd);border-radius:14px;border-left:6px solid var(--c);padding:13px 14px;margin-bottom:10px;transition:opacity .3s}
+.card.done{opacity:.55}
+.chk{width:26px;height:26px;flex:none;border:2px solid var(--c);border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;font-size:14px;margin-top:1px;transition:background .2s}
+.done .chk{background:var(--c)}.done .chk::after{content:"✓"}.p1 .chk{color:#000}
+.b{flex:1;min-width:0}
+.t{font-weight:600;overflow-wrap:anywhere}.done .t{text-decoration:line-through}
+.m{display:flex;gap:8px;align-items:center;margin-top:4px;font-size:13px;color:var(--sb)}
+.pill{background:var(--c);color:#fff;border-radius:99px;padding:1px 9px;font-weight:600}.p1 .pill{color:#000}
+.od{color:var(--hi);font-weight:600}
+.x{display:none;margin-top:10px;padding-top:10px;border-top:1px solid var(--ln)}.open .x{display:block}
+.n{white-space:pre-wrap;overflow-wrap:anywhere;margin-bottom:8px}
+.cr{font-size:12px;color:var(--sb);margin:6px 4px}
+.ac{display:flex;gap:22px;margin-top:8px;font-weight:600}.ed{color:var(--bl)}.rm{color:var(--hi)}
+.empty{text-align:center;color:var(--sb);padding:48px 0}
+.dh{display:flex;justify-content:space-between;margin:22px 4px 10px}.dh button{color:var(--sb);font-weight:600}
+.add{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 18px);background:var(--bl);color:#fff;font-weight:600;border-radius:99px;padding:14px 26px;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.4);display:none;align-items:flex-end;justify-content:center;z-index:9}.ov.on{display:flex}
+.sh{background:var(--bg);width:100%;max-width:640px;max-height:96%;overflow:auto;border-radius:16px 16px 0 0;padding:14px 16px calc(env(safe-area-inset-bottom) + 20px)}
+.bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}.bar button{color:var(--bl)}.bar #ok{font-weight:700}
+.g{background:var(--cd);border-radius:12px;padding:6px 14px}
+#ti{width:100%;border:0;background:none;outline:0;font-size:24px;font-weight:700;padding:10px 0;border-bottom:1px solid var(--ln)}
+#ti.err::placeholder{color:var(--hi)}
+#no{width:100%;border:0;background:none;outline:0;resize:none;padding:10px 0;min-height:90px;display:block}
+.lb{margin:18px 4px 6px;font-size:13px;color:var(--sb)}
+.seg{display:flex;background:var(--fl);border-radius:10px;padding:2px;gap:2px}
+.seg button{flex:1;padding:9px 0;border-radius:8px;font-weight:600}.seg .on{background:var(--c);color:#fff}.seg .p1.on{color:#000}
+.chips{display:flex;gap:8px;padding:8px 0}.chips button{background:var(--fl);border-radius:99px;padding:6px 14px;font-weight:600;color:var(--bl)}.chips .on{background:var(--bl);color:#fff}
+#du{margin:2px 0 10px;min-height:36px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+#bell{background:var(--fl);color:var(--bl);font-size:14px;font-weight:600;border-radius:99px;padding:7px 12px;white-space:nowrap}
+#toasts{position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top) + 8px);z-index:20;display:flex;flex-direction:column;gap:8px;padding:0 12px;pointer-events:none}
+.toast{pointer-events:auto;width:100%;max-width:616px;margin:0 auto;background:var(--cd);box-shadow:0 8px 28px rgba(0,0,0,.28);border-left:6px solid var(--bl);border-radius:14px;padding:12px 14px;font-weight:600;overflow-wrap:anywhere}
+.row{display:flex;align-items:center;gap:10px;border-top:1px solid var(--ln);padding:6px 0}.row span{flex:1}.row button{color:var(--bl);font-weight:600}
+#tm{min-height:36px}
+.hl{display:flex;align-items:center;gap:8px}#menu{font-size:26px;line-height:1;padding:6px 4px}
+.dr{position:fixed;inset:0;z-index:8;background:rgba(0,0,0,0);visibility:hidden;transition:background .25s,visibility .25s}.dr.on{background:rgba(0,0,0,.4);visibility:visible}
+.sd{background:var(--bg);width:min(86vw,360px);height:100%;overflow:auto;padding:calc(env(safe-area-inset-top) + 14px) 14px calc(env(safe-area-inset-bottom) + 20px);transform:translateX(-100%);transition:transform .25s}.dr.on .sd{transform:none}
+#pv,#nx{font-size:30px;line-height:1;padding:0 12px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center}.cal b{font-size:11px;color:var(--sb);padding:4px 0}
+.cal button{aspect-ratio:1;border-radius:50%;display:flex;align-items:center;justify-content:center;position:relative;font-size:15px}
+.cal .td{color:var(--bl);font-weight:700}.cal .sel{background:var(--bl);color:#fff}
+.dot{position:absolute;bottom:4px;display:flex;gap:2px}.dot i{width:5px;height:5px;border-radius:50%;background:var(--c,var(--sb))}.sel .dot i{background:#fff}
+.di{background:var(--cd);border-radius:12px;border-left:5px solid var(--c);padding:10px 12px;margin-bottom:8px}.di.done{opacity:.55}
+.wide{display:block;width:100%;margin-top:6px;padding:12px;border-radius:12px;background:var(--cd);color:var(--bl);font-weight:600}
+</style>
+</head>
+<body>
+<main>
+<div class="top"><div class="hl"><button id="menu" aria-label="Open calendar">📅</button><h1>Tasks</h1></div><button id="bell">🔔 Turn on reminders</button></div><p class="sub" id="cnt"></p><div id="toasts"></div>
+<div id="list"></div>
+<section id="done" hidden>
+<div class="dh"><button id="dt"><span id="ar">▸</span> Completed <span id="dn"></span></button><button id="clr">Clear</button></div>
+<div id="dl" hidden></div>
+</section>
+</main>
+<button class="add" id="add">+ New Task</button>
+<div class="ov" id="ov"><div class="sh">
+<div class="bar"><button id="cx">Cancel</button><b id="hd">New Task</b><button id="ok">Save</button></div>
+<div class="g"><input id="ti" placeholder="Title" maxlength="120" autocomplete="off"><textarea id="no" placeholder="Add details (optional)"></textarea></div>
+<div class="lb">Priority</div>
+<div class="seg" id="seg"><button class="p0" data-p="0">High</button><button class="p1" data-p="1">Medium</button><button class="p2" data-p="2">Low</button></div>
+<div class="lb">Due date</div>
+<div class="g"><div class="chips"><button data-d="0">Today</button><button data-d="1">Tomorrow</button></div><input type="date" id="du"><div class="row"><span>Time (optional)</span><input type="time" id="tm"><button id="tc">Clear</button></div></div>
+<p class="cr" id="cr"></p>
+</div></div>
+<div class="dr" id="dr"><aside class="sd">
+<div class="bar"><b>Calendar</b><button id="dx">Done</button></div>
+<div class="bar"><button id="pv" aria-label="Previous month">‹</button><b id="mn"></b><button id="nx" aria-label="Next month">›</button></div>
+<div class="cal" id="cg"></div>
+<div class="bar" style="margin-top:16px"><b id="dtt"></b><button id="gt">Today</button></div>
+<div id="dtl"></div>
+<button class="wide" id="ad">+ Add task on this day</button>
+</aside></div>
+<script>
+const K='dailytasks.v1',PN=['High','Medium','Low'],$=s=>document.querySelector(s);
+let T=[],op=null,ed=null,pr=1,sd=false;
+try{T=JSON.parse(localStorage.getItem(K))||[]}catch(e){}
+const store=()=>{try{localStorage.setItem(K,JSON.stringify(T))}catch(e){}};
+const z=n=>String(n).padStart(2,'0'),ymd=d=>d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate());
+const dayN=n=>{const d=new Date();d.setDate(d.getDate()+n);return ymd(d)};
+const fD=s=>!s?'No due date':s===dayN(0)?'Today':s===dayN(1)?'Tomorrow':s===dayN(-1)?'Yesterday':new Date(s+'T00:00').toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});
+const fT=t=>new Date(t).toLocaleString(undefined,{month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'});
+const esc=s=>s.replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const cmp=(a,b)=>a<b?-1:a>b?1:0;
+const fTm=h=>new Date('1970-01-01T'+h).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'});
+const dueAt=t=>t.due&&t.time?new Date(t.due+'T'+t.time).getTime():NaN;
+const late=t=>!t.done&&t.due&&(t.time?dueAt(t)<Date.now():t.due<dayN(0));
+// Sort: priority (High first) → earliest due date + time → oldest created
+const srt=(a,b)=>a.p-b.p||cmp((a.due||'9')+(a.time||'24:00'),(b.due||'9')+(b.time||'24:00'))||a.created-b.created;
+const card=t=>`<div class="card p${t.p}${t.done?' done':''}${op===t.id?' open':''}" data-id="${t.id}"><button class="chk" aria-label="Toggle complete"></button><div class="b"><div class="t">${esc(t.title)}</div><div class="m"><span class="pill">${PN[t.p]}</span><span${late(t)?' class="od"':''}>${fD(t.due)}${t.time?', '+fTm(t.time):''}</span></div><div class="x">${t.note?`<div class="n">${esc(t.note)}</div>`:''}<div class="cr" style="margin:0">Created ${fT(t.created)}</div><div class="ac"><button class="ed">Edit</button><button class="rm">Delete</button></div></div></div></div>`;
+function render(){
+ const a=T.filter(t=>!t.done).sort(srt),d=T.filter(t=>t.done).sort((x,y)=>y.at-x.at);
+ $('#cnt').textContent=a.length?a.length+(a.length>1?' tasks':' task')+' to do':'Nothing to do';
+ $('#list').innerHTML=a.length?a.map(card).join(''):'<div class="empty">No active tasks.<br>Tap “+ New Task” to add one.</div>';
+ $('#done').hidden=!d.length;$('#dn').textContent='('+d.length+')';$('#ar').textContent=sd?'▾':'▸';
+ $('#dl').hidden=!sd;$('#dl').innerHTML=d.map(card).join('');
+ if($('#dr').classList.contains('on'))cal();
+}
+document.addEventListener('click',e=>{
+ const c=e.target.closest('.card');if(!c)return;
+ const t=T.find(x=>x.id===c.dataset.id);if(!t)return;
+ if(e.target.closest('.chk')){if(!t.done)c.classList.add('done');setTimeout(()=>{t.done=!t.done;t.at=t.done?Date.now():0;store();render()},t.done?0:280)}
+ else if(e.target.closest('.ed'))sheet(t.id);
+ else if(e.target.closest('.rm')){if(confirm('Delete this task?')){T=T.filter(x=>x!==t);store();render()}}
+ else{op=op===t.id?null:t.id;render()}
+});
+function setP(p){pr=p;document.querySelectorAll('#seg button').forEach(b=>b.classList.toggle('on',+b.dataset.p===p))}
+function chips(){document.querySelectorAll('.chips button').forEach(b=>b.classList.toggle('on',$('#du').value===dayN(+b.dataset.d)))}
+function grow(){const n=$('#no');n.style.height='auto';n.style.height=Math.max(90,n.scrollHeight)+'px'}
+function sheet(id,d){
+ ed=id;const t=T.find(x=>x.id===id)||{title:'',note:'',p:1,due:d||dayN(0),created:Date.now()};
+ $('#ti').value=t.title;$('#ti').classList.remove('err');$('#no').value=t.note||'';$('#du').value=t.due||'';$('#tm').value=t.time||'';
+ setP(t.p);chips();$('#hd').textContent=id?'Edit Task':'New Task';
+ $('#cr').textContent='Created '+fT(t.created)+(id?'':' (set automatically)');
+ $('#ov').classList.add('on');grow();if(!id)setTimeout(()=>$('#ti').focus(),60);
+}
+const shut=()=>$('#ov').classList.remove('on');
+$('#ok').onclick=()=>{
+ const title=$('#ti').value.trim();
+ if(!title){$('#ti').classList.add('err');$('#ti').focus();return}
+ const due=$('#du').value,time=due?$('#tm').value:'';
+ const o={title,note:$('#no').value.trim(),p:pr,due,time};
+ o.nt=time&&dueAt(o)<=Date.now()?1:0;
+ if(ed)Object.assign(T.find(x=>x.id===ed),o);
+ else T.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),created:Date.now(),done:false,at:0,...o});
+ store();shut();render();
+};
+$('#cx').onclick=shut;
+$('#ov').onclick=e=>{if(e.target.id==='ov')shut()};
+$('#add').onclick=()=>sheet(null);
+$('#no').oninput=grow;
+$('#ti').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('#no').focus()}};
+$('#seg').onclick=e=>{const b=e.target.closest('button');if(b)setP(+b.dataset.p)};
+$('.chips').onclick=e=>{const b=e.target.closest('button');if(b){$('#du').value=dayN(+b.dataset.d);chips()}};
+$('#du').onchange=chips;
+$('#dt').onclick=()=>{sd=!sd;render()};
+$('#clr').onclick=()=>{if(confirm('Remove all completed tasks?')){T=T.filter(t=>!t.done);store();render()}};
+const sup='Notification' in window,swr=()=>navigator.serviceWorker.ready;
+const toast=m=>{const d=document.createElement('div');d.className='toast';d.textContent=m;d.onclick=()=>d.remove();$('#toasts').append(d)};
+const bellUI=()=>{$('#bell').hidden=sup&&Notification.permission==='granted'};
+$('#bell').onclick=async()=>{
+ if(!sup)return toast('To get notifications, open Tasks from its Home Screen icon (needs iOS 16.4 or later).');
+ if(Notification.permission==='denied')return toast('Notifications are blocked. Turn them on in iPhone Settings › Notifications › Tasks.');
+ if(await Notification.requestPermission()==='granted')(await swr()).showNotification('Reminders are on',{body:'You’ll get an alert when a task’s due time arrives.',icon:'icon-192.png'});
+ bellUI();
+};
+$('#tc').onclick=()=>{$('#tm').value=''};
+async function ring(t){
+ const w='due '+fD(t.due)+', '+fTm(t.time);
+ toast('⏰ '+t.title+' — '+w);
+ if(sup&&Notification.permission==='granted')try{(await swr()).showNotification(t.title,{body:PN[t.p]+' priority · '+w,tag:t.id,icon:'icon-192.png'})}catch(e){}
+}
+function check(){
+ let ch=false;
+ T.forEach(t=>{if(!t.done&&!t.nt&&dueAt(t)<=Date.now()){t.nt=1;ch=true;ring(t)}});
+ if(ch){store();render()}
+}
+setInterval(check,15000);
+['focus','pageshow','visibilitychange'].forEach(ev=>addEventListener(ev,()=>{if(!document.hidden){check();render()}}));
+bellUI();
+let vm,vs;
+function cal(){
+ const y=vm.getFullYear(),m=vm.getMonth(),n=new Date(y,m+1,0).getDate(),now=dayN(0);
+ $('#mn').textContent=vm.toLocaleDateString(undefined,{month:'long',year:'numeric'});
+ let h='SMTWTFS'.replace(/./g,'<b>$&</b>')+'<span></span>'.repeat(vm.getDay());
+ for(let d=1;d<=n;d++){
+  const k=y+'-'+z(m+1)+'-'+z(d),ts=T.filter(t=>t.due===k);
+  const dots=[0,1,2].filter(p=>ts.some(t=>!t.done&&t.p===p)).map(p=>`<i class="p${p}"></i>`).join('')||(ts.length?'<i></i>':'');
+  h+=`<button data-k="${k}" class="${k===now?'td ':''}${k===vs?'sel':''}">${d}<span class="dot">${dots}</span></button>`;
+ }
+ $('#cg').innerHTML=h;
+ $('#dtt').textContent=new Date(vs+'T00:00').toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'});
+ const L=T.filter(t=>t.due===vs).sort((a,b)=>a.done-b.done||cmp(a.time||'24:00',b.time||'24:00')||a.p-b.p);
+ $('#dtl').innerHTML=L.length?L.map(t=>`<div class="di p${t.p}${t.done?' done':''}" data-id="${t.id}"><div class="t">${esc(t.title)}</div><div class="m">${PN[t.p]}${t.time?' · '+fTm(t.time):''}${t.done?' · Done':''}</div></div>`).join(''):'<p class="cr">No tasks on this day.</p>';
+}
+const goToday=()=>{vs=dayN(0);vm=new Date();vm.setDate(1);cal()};
+const shutCal=()=>$('#dr').classList.remove('on');
+$('#menu').onclick=()=>{goToday();$('#dr').classList.add('on')};
+$('#gt').onclick=goToday;
+$('#dx').onclick=shutCal;
+$('#dr').onclick=e=>{if(e.target.id==='dr')shutCal()};
+$('#pv').onclick=()=>{vm.setMonth(vm.getMonth()-1);cal()};
+$('#nx').onclick=()=>{vm.setMonth(vm.getMonth()+1);cal()};
+$('#cg').onclick=e=>{const b=e.target.closest('[data-k]');if(b){vs=b.dataset.k;cal()}};
+$('#dtl').onclick=e=>{const c=e.target.closest('.di');if(c)sheet(c.dataset.id)};
+$('#ad').onclick=()=>sheet(null,vs);
+addEventListener('keydown',e=>{if(e.key==='Escape'){shut();shutCal()}});
+render();check();
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+</script>
+</body>
+</html>
